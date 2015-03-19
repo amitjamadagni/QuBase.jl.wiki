@@ -44,20 +44,15 @@ The main inspiration is to equip the library with solvers which are on par with 
 # Implementation Algorithms :
 Hamiltonian and the Master equation are used for propagation. So the intended algorithms should support the time dependent as well the time independent Hamiltonians and Master Equations. The latter is always a special case of the former. The main algorithmic construction is of the three methods used for state evolution.
 
-* Exponential Solvers : The implementation would be from the QuTiP package.
+* Exponential Solvers : There are two options :
+  1. Port from QuTiP
+  2. Use solver packages like (ExpmV.jl) [https://github.com/marcusps/ExpmV.jl] to implement the evolution.
 
-* Differential Solvers : The implementation would use the ODE.jl package.
+* Differential Solvers : The implementation would use the solvers from [ODE.jl] (https://github.com/JuliaLang/ODE.jl) package.
 
-* Monte Carle Wavefunction : This implementation would again be from QuTiP package.
+* Monte Carle Wavefunction : The implementation would use the current implementation in QuDOS.jl package and also refer to QuTiP.
 
 * Steady State equation : Various methods based out of QuTiP. 
-
-# Prototypes :
-
-At the end of the project, the results would look as follows :
-     
-    propagate(qe::
-
 
 # Design :
     
@@ -98,16 +93,42 @@ end
 We could propagate using the following function which would return an instance of QuantumMonteCarlo
 
 ```julia
-Propagate(qe::QuantumEquation, init_state::QuState, method=qmc)
+Propagate(qe::QuantumEquation, init_state::QuState, tlist, method=qmc)
        # this would return an instance of QuantumMonteCarlo defined above.
 
 #on similar lines
 
-Propagate(qe::QuantumEquation, init_state::QuState, method=RK)
+Propagate(qe::QuantumEquation, init_state::QuState, tlist, method=RK)
        # this would return an instance of RK method for quantum state evolution.
-
 ``` 
 
+# Prototypes :
+
+At the end of the project, the results would look as follows :
+
+Birth and Death of Photons in a Cavity.
+ 
+Ref : QuTiP Example [here] (http://nbviewer.ipython.org/github/qutip/qutip-notebooks/blob/master/examples/example-photon_birth_death.ipynb) 
+
+```ijulia
+
+a=lowerop(5) 
+H=a'*a 
+b = LabelBasis(2,2,2,2,2)   
+init_state = QuArray(b[1]) 
+kappa = 1.0/0.129 
+nth = 0.063      
+
+c_ops = []
+c_ops.append(np.sqrt(kappa * (1 + nth)) * rawcoeffs(a))
+c_ops.append(np.sqrt(kappa * nth) * rawcoeffs(a'))
+
+quantum_eqn = SE(H)
+prop = Propagate(quantum_eqn, init_state, tlist, method=RK)
+# prop has the evolved states at various values in tlist, evaluated using the RK-method.
+
+# using the iterator interface we could get evolved states at particular time instances.
+```
 One of the aims would be to use `iterate` methods to get states at intermediate steps.
 
 # Timeline :
@@ -115,7 +136,7 @@ One of the aims would be to use `iterate` methods to get states at intermediate 
 Community Bonding Period :
 * Thorough understanding the various algorithms that need to be implemented.
 
-* Enhance QuBase with necessary machinery i.e., additional operators and Density Matrix implementation.
+* Enhance QuBase with necessary machinery i.e., additional operators (spin operators, pauli operator) and Density Matrix implementation.
 
 * Thorough understanding of the various packages to be used in the development of the solvers i.e., Parallelization packages, ODE solvers packages
 
