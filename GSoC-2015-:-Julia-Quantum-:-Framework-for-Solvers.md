@@ -10,39 +10,40 @@ University: Birla Institute of Technology and Science-Pilani, India
 ## Background:
 ### Motivation for the project:
 
-I am a pre-final year undergraduate pursuing Masters in Mathematics along with Bachelors in Electronics and Electrical from BITS-Pilani, India. Being a Masters student in Mathematics I have been exposed to courses like Analysis, Algebra, Topology, Differential Geometry among many others. My interest for physics got me started with Quantum Mechanics, and this interest intensified as I started to realize the abstract nature of math being applied to develop axiomatic physical theories. After participating in GSoC 2014, I was in search of a library which was relatively new, as I wanted to gain experience in constructing a library from ground zero which had intersections to my interests and also to realize one of my dreams of being a core developer for a software library. I came across a discussion on Julia in Sage-dev mailing list and was excited to know more about the language. As I searched further I ended up with Julia Quantum which had intersections with my interests as well was relatively new.
+I am a pre-final year undergraduate pursuing Masters in Mathematics along with Bachelors in Electronics and Electrical from BITS-Pilani, India. Being a Masters student in Mathematics I have been exposed to courses like Analysis, Algebra, Topology, Differential Geometry among many others. My interest for physics got me started with Quantum Mechanics, and this interest intensified as I started to realize the abstract nature of math being applied to develop axiomatic physical theories. Working with huge software libraries always inspired me to construct one from ground zero. I was in search of a library where I could put my efforts in this direction, and I came across Julia. As I searched further I was excited to see Julia Quantum package which had intersections with my interests and since then have tried to contribute to it.
 
 ### Programming Skills:
 
-My journey with open source started with SymPy where I had fixed some bugs in Quantum physics module, my interest in Topological Quantum Computation introduced me to the low dimensional topological based ideas of Links/Knots which further led to a Google Summer of Code 2014 project for Sage Mathematical Software where I was involved in developing Computational Knot theory library. The project was done in python and it mainly dealt with conversions between various representations of Links/Knots, in addition there were few invariants implemented to distinguish between various Links/Knots. In addition my interest towards hardware allowed me undertake projects involving Raspberry Pi, the details of which could be found on my GitHub repo (Repo titles : PiSMS, Project). I had an opportunity to contribute to Julia and Julia Quantum in the form of enhancing few features. This project would further enhance my knowledge in various domains ranging from Quantum Mechanics to further understanding of Julia.
+My journey with open source started with SymPy where I had fixed some bugs in Quantum physics module, my interest in Topological Quantum Computation introduced me to the low dimensional topological based ideas of Links/Knots which further led to a Google Summer of Code 2014 project for Sage Mathematical Software where I was involved in developing Computational Knot theory library. The project was based on python and it mainly dealt with conversions between various representations of Links/Knots, on the top of it there were few invariants implemented to distinguish between various Links/Knots. In addition my interest towards hardware allowed me undertake projects involving Raspberry Pi, the details of which could be found on my GitHub repo (Repo titles : PiSMS, Project). I had an opportunity to contribute to Julia and Julia Quantum in the form of enhancing few features. This project would further enhance my knowledge in various domains ranging from Quantum Mechanics to further understanding of Julia. 
+ 
+* GitHub Profile : https://github.com/amitjamadagni
+* GSoC 2014 : https://www.google-melange.com/gsoc/project/details/google/gsoc2014/amitjamadagni/5676830073815040
+* GSoC 2014 blog : www.knotsknotted.wordpress.com
+* Contribution to Julia : Implementation of ror! and rol! (https://github.com/JuliaLang/julia/pull/9822)         
+* Contribution to Julia Quantum : Normalize to QuArray (https://github.com/JuliaQuantum/QuBase.jl/pull/15)           
 
-GitHub Profile :        
-GSoC 2014 :        
-GSoC 2014 blog :          
-GSoC 2014 ticket :          
-Contribution to Julia :          
-Contribution to Julia Quantum :            
+---
+# Title : Framework for Quantum Dynamics Solvers
 
-# Title : Framework for Dynamic Solvers in Julia Quantum 
+### Project Synopsis : The main aim of the project is to achieve 
 
-## Project Synopsis : The main aim of the project is to achieve 
-
-1. A framework to solve SE or ME by
-    * Krylov method
-    * RK method
+1. Framework to solve SE or ME by
+    * Exponential solvers
+    * ODE solvers (RK Methods)
     * Monte Carlo Wave Function Method
     * Steady State Methods
 
 2. Paralleling the above tasks to achieve greater efficiency
 
-3. In the process of building this package there could be contributions to other Julia packages.
+3. Considering the dependency on other packages to an extent, in the course of development of this package, there might be features implemented in those as well.
 
+---
 # Details :
 
 The main inspiration is to equip the library with solvers which are on par with QuTiP.
 
 # Implementation Algorithms :
-Hamiltonian and the Master equation are used for propagation. So the intended algorithms should support the time dependent as well the time independent Hamiltonians and Master Equations. The latter is always a special case of the former. The main algorithmic construction is of the three methods used for state evolution.
+The implementation details can be broadly classified into pre and post parallelization. The pre parallelization phase would mainly deal with getting the basic algorithms and design work keeping in mind the parallelization that could be achieved. Once the base is set, I hope to work on parallelizing the implementation. Hamiltonian and the Master equation are used for propagation (Most of the theoretical  reference is from the QuTiP Documentation page [here] (http://qutip.org/docs/3.1.0/guide/guide-dynamics.html) and Python notebooks [here] (http://nbviewer.ipython.org/github/qutip/qutip-notebooks/tree/master/examples/) ). The main algorithmic construction is of the methods used for state evolution. 
 
 * Exponential Solvers : There are two options :
   1. Port from QuTiP
@@ -54,6 +55,13 @@ Hamiltonian and the Master equation are used for propagation. So the intended al
 
 * Steady State equation : Various methods based out of QuTiP. 
 
+The parallelization techniques can be achieved at certain level of abstraction. Some of the ideas are as follows :
+
+*  Level of Abstraction --> Algorithmic (for example : Monte Carlo methods)
+
+*  Level of Abstraction --> Type definitions (for example : `QuArray` based out of DArray or using the package [ParallelSparseMatMul.jl] (https://github.com/madeleineudell/ParallelSparseMatMul.jl) given the fact `QuArray`s are based on arrays.
+
+---
 # Design :
     
 We have discussed the implementation design [here]   (https://github.com/JuliaQuantum/JuliaQuantum.github.io/issues/20)
@@ -64,14 +72,14 @@ abstract QuantumEquation
 
 type SE <: QuantumEquation
     H::QuMatrix
-    t::Number
 end
-    
+
 type ME <: QuantumEquation
     H::QuMatrix
-    c_ops::QuMatrix
-    t::Number
-end 
+    c_ops::Vector{QuMatrix}
+end
+
+Ideas on making this a time Dependent type ?? (I had the idea of using map in types) 
 ```
 
 The above types would create Schrodinger and Master Equation type which are further used in propagate.
@@ -112,10 +120,10 @@ Ref : QuTiP Example [here] (http://nbviewer.ipython.org/github/qutip/qutip-noteb
 
 ```ijulia
 
-a=lowerop(5) 
-H=a'*a 
+a = lowerop(5) 
+H = a'*a 
 b = LabelBasis(2,2,2,2,2)   
-init_state = QuArray(b[1]) 
+init_state = QuArray(b[2]) 
 kappa = 1.0/0.129 
 nth = 0.063      
 
@@ -131,14 +139,17 @@ prop = Propagate(quantum_eqn, init_state, tlist, method=RK)
 ```
 One of the aims would be to use `iterate` methods to get states at intermediate steps.
 
+---
 # Timeline :
 
 Community Bonding Period :
-* Thorough understanding the various algorithms that need to be implemented.
+* Thorough understanding of the various algorithms that need to be implemented.
 
-* Enhance QuBase with necessary machinery i.e., additional operators (spin operators, pauli operator) and Density Matrix implementation.
+* Enhance QuBase with necessary machinery i.e., additional operators (spin operators, pauli spin 1/2 operators) and Density Matrix implementation.
 
-* Thorough understanding of the various packages to be used in the development of the solvers i.e., Parallelization packages, ODE solvers packages
+* Thorough understanding of the various packages to be used in the development of the solvers i.e., Parallelization techniques and packages based on it, ODE solver packages.
+
+Goal : Complete the implementation of required machinery. This would play a very crucial role in setting the pace for the project. 
 
 Week 1 - Week 3:
 
@@ -176,4 +187,6 @@ Week 14:
 
 * Work on the documentation, fixing bugs and polishing the work to be ready for Master.
 
- 
+---
+### Post GSoC :
+I would love to continue contributing to Julia Quantum :)
