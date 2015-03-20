@@ -47,7 +47,7 @@ The implementation details can be broadly classified into pre and post paralleli
 
 * Exponential Solvers : There are two options :
   1. Port from QuTiP
-  2. Use solver packages like (ExpmV.jl) [https://github.com/marcusps/ExpmV.jl] to implement the evolution.
+  2. Use solver packages like [ExpmV.jl] (https://github.com/marcusps/ExpmV.jl) to implement the evolution.
 
 * Differential Solvers : The implementation would use the solvers from [ODE.jl] (https://github.com/JuliaLang/ODE.jl) package.
 
