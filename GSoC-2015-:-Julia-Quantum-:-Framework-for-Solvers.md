@@ -18,7 +18,7 @@ My journey with open source started with SymPy where I had fixed some bugs in Qu
  
 * GitHub Profile : https://github.com/amitjamadagni
 * GSoC 2014 : https://www.google-melange.com/gsoc/project/details/google/gsoc2014/amitjamadagni/5676830073815040
-* GSoC 2014 blog : www.knotsknotted.wordpress.com
+* GSoC 2014 blog : https://knotsknotted.wordpress.com/category/gsoc/
 * Contribution to Julia : Implementation of ror! and rol! (https://github.com/JuliaLang/julia/pull/9822)         
 * Contribution to Julia Quantum : Normalize to QuArray (https://github.com/JuliaQuantum/QuBase.jl/pull/15)           
 
